@@ -1,0 +1,99 @@
+{
+  "brand": {
+    "name": "Kaito gestion",
+    "logsName": "Kaito Logs",
+    "footer": "Kaito gestion • KAITO",
+    "color": "#5865F2",
+    "colorSuccess": "#57F287",
+    "colorError": "#ED4245",
+    "colorWarn": "#FEE75C"
+  },
+  "ticket": {
+    "maxPerMember": 2,
+    "maxPerCategory": 2,
+    "categories": [
+      {
+        "id": "general",
+        "label": "Support général",
+        "emoji": "🎫",
+        "categoryId": "ID_CAT_SUPPORT",
+        "staffRoleId": "ID_ROLE_STAFF"
+      },
+      {
+        "id": "gestion",
+        "label": "Gestion Staff",
+        "emoji": "🛡️",
+        "categoryId": "ID_CAT_GESTION",
+        "staffRoleId": "ID_ROLE_GESTION"
+      },
+      {
+        "id": "owner",
+        "label": "Gestion Ticket Owner",
+        "emoji": "👑",
+        "categoryId": "ID_CAT_OWNER",
+        "staffRoleId": "ID_ROLE_OWNER"
+      },
+      {
+        "id": "report",
+        "label": "Signalement",
+        "emoji": "🚨",
+        "categoryId": "ID_CAT_REPORT",
+        "staffRoleId": "ID_ROLE_STAFF"
+      }
+    ],
+    "panelChannelId": null,
+    "logChannelId": null,
+    "transcriptChannelId": null
+  },
+  "sanctions": {
+    "quota": 2,
+    "derankAllRoles": true,
+    "allowedActions": ["Ban", "Derank"]
+  },
+  "rankup": {
+    "actif": true,
+    "ticketChannel": "ID_SALON_TICKET_STAFF",
+    "roles": [
+      { "id": "ID_ROLE_I1", "messages": 200, "vocal": 7200 },
+      { "id": "ID_ROLE_I2", "messages": 400, "vocal": 14400 },
+      { "id": "ID_ROLE_I3", "messages": 600, "vocal": 21600 }
+    ]
+  },
+  "compteurs": {
+    "categorieId": "ID_CAT_STATS",
+    "salons": {
+      "membres": "ID_SALON_MEMBRES",
+      "online": "ID_SALON_ONLINE",
+      "vocal": "ID_SALON_VOCAL"
+    }
+  },
+  "reglement": {
+    "channelId": "ID_SALON_REGLEMENT",
+    "staffChannelId": "ID_SALON_REGLEMENT_STAFF",
+    "title": "📜 Règlement — KAITO",
+    "rules": [
+      "Respect obligatoire envers tous les membres.",
+      "Aucun spam, flood ou publicité non autorisée.",
+      "Les insultes et provocations sont interdites.",
+      "Le contournement de sanction entraîne un derank immédiat.",
+      "Les décisions du staff sont à respecter."
+    ],
+    "staffRules": [
+      "Un staff ne peut pas sanctionner un membre de hiérarchie égale ou supérieure.",
+      "Un staff ne peut attribuer un rôle supérieur ou égal à son propre niveau.",
+      "Les avertissements doivent être justifiés et tracés.",
+      "Le BL rank est réservé aux cas graves et doit être validé."
+    ]
+  },
+  "avertissements": {
+    "types": {
+      "facultatif": { "label": "Facultatif", "emoji": "🟡", "derank": false, "duration": null },
+      "derank24h": { "label": "Derank 24h", "emoji": "🟠", "derank": true, "duration": 86400000 },
+      "blr": { "label": "Blacklist Rang (BLR)", "emoji": "🔴", "derank": true, "blacklist": true, "duration": null }
+    }
+  },
+  "blr": {
+    "blacklistedRoleIds": [],
+    "blockRoleAbove": true
+  }
+}
