@@ -1,22 +1,35 @@
-const { PermConfig, StaffLevel } = require('./database');
+const { PermRole } = require('./database');
 
-const permManager = {
-    async getConfig(guildId, commandName) { return PermConfig.findOne({ guildId, commandName }).lean(); },
-    async setConfig(guildId, commandName, level, roleIds) {
-        await PermConfig.updateOne({ guildId, commandName }, { guildId, commandName, level, roleIds }, { upsert: true });
+const permRoleManager = {
+    async getByLevel(guildId, level) {
+        return PermRole.findOne({ guildId, level }).lean();
     },
-    async removeConfig(guildId, commandName) { await PermConfig.deleteOne({ guildId, commandName }); },
-    async resetAll(guildId) { await PermConfig.deleteMany({ guildId }); },
-    async listAll(guildId) { return PermConfig.find({ guildId }).lean(); },
-    async isAllowed(member, commandName) {
-        if (member.permissions.has('Administrator')) return true;
-        const cfg = await permManager.getConfig(member.guild.id, commandName);
-        if (!cfg) return true;
-        if (cfg.roleIds?.length && member.roles.cache.some(r => cfg.roleIds.includes(r.id))) return true;
-        const staffLevels = await StaffLevel.find({ roleId: { $in: member.roles.cache.map(r => r.id) } }).lean();
-        const memberLevel = staffLevels.length ? Math.max(...staffLevels.map(s => s.level)) : 0;
-        return memberLevel >= cfg.level;
+    async setRoles(guildId, level, roleIds) {
+        await PermRole.updateOne(
+            { guildId, level },
+            { guildId, level, roleIds, updatedAt: Date.now() },
+            { upsert: true }
+        );
+    },
+    async listAll(guildId) {
+        return PermRole.find({ guildId }).sort({ level: 1 }).lean();
+    },
+    async resetLevel(guildId, level) {
+        await PermRole.deleteOne({ guildId, level });
+    },
+    async resetAll(guildId) {
+        await PermRole.deleteMany({ guildId });
+    },
+    async getMemberLevel(member) {
+        const levels = await permRoleManager.listAll(member.guild.id);
+        let maxLevel = 0;
+        for (const lvl of levels) {
+            if (lvl.roleIds?.some(id => member.roles.cache.has(id)) && lvl.level > maxLevel) {
+                maxLevel = lvl.level;
+            }
+        }
+        return maxLevel;
     }
 };
 
-module.exports = permManager;
+module.exports = permRoleManager;
