@@ -4,13 +4,16 @@ const warnings = require('../utils/warnings');
 const hierarchy = require('../utils/hierarchy');
 const config = require('../config.json');
 const { logEvent } = require('../utils/logger');
+const { checkArgs } = require('../utils/argsChecker');
 
 module.exports = {
     name: 'avert',
     aliases: ['warn'],
     async execute(message, args) {
+        if (!checkArgs(message, args, 2, `${message.client.prefix}avert @membre <raison>`)) return;
+
         const target = message.mentions.members.first();
-        if (!target) return message.reply('Mentionne un membre.');
+        if (!target) return message.reply('Membre introuvable.');
         const reason = args.slice(1).join(' ') || 'Aucune raison';
 
         const check = await hierarchy.canSanction(message.member, target);
