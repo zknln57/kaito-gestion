@@ -7,27 +7,27 @@ const CATALOG = {
         commands: {
             "ticket": {
                 syntax: "-ticket | -ticket panel | -ticket config",
-                description: "Ouvre le panneau de tickets ou sa configuration.",
+                description: "Ouvre le panneau de tickets ou sa configuration (salons panel/logs/transcripts, catégories).",
                 params: "`panel` (affiche le panneau) · `config` (ouvre l'embed de configuration)",
                 perms: "Gestion / Owner",
                 examples: ["-ticket panel", "-ticket config"]
-            },
-            "ticket config": {
-                syntax: "-ticket config",
-                description: "Configure les salons panel/logs/transcripts et les catégories de tickets.",
-                params: "Boutons dans l'embed : Panel, Logs, Transcripts",
-                perms: "Owner / Gestion",
-                examples: ["-ticket config"]
             }
         }
     },
-    "Modération": {
+    "Sanctions & Modération": {
         emoji: "🛡️",
         commands: {
+            "sanctions": {
+                syntax: "-sanctions [@membre|ID]",
+                description: "Affiche l'historique et les sanctions actives d'un membre.",
+                params: "@membre ou ID facultatif",
+                perms: "Staff",
+                examples: ["-sanctions @Denz"]
+            },
             "avert": {
                 syntax: "-avert @membre <raison>",
                 description: "Ouvre un embed pour choisir le type d'avertissement (Facultatif / Derank 24h / BLR).",
-                params: "@membre obligatoire · raison obligatoire",
+                params: "@membre + raison obligatoires",
                 perms: "Staff (niveau > cible)",
                 examples: ["-avert @Denz spam"]
             },
@@ -38,10 +38,31 @@ const CATALOG = {
                 perms: "Staff",
                 examples: ["-avertissements @Denz"]
             },
+            "mute": {
+                syntax: "-mute @membre|ID",
+                description: "Ouvre un panel de motifs prédéfinis (spam, flood, insulte légère/grave, NSFW, contenu sexuel, attente de ban, etc.) avec durées de 5 min à 2h.",
+                params: "@membre ou ID obligatoire",
+                perms: "Staff (niveau > cible)",
+                examples: ["-mute @Denz"]
+            },
+            "tempmute": {
+                syntax: "-tempmute @membre|ID",
+                description: "Alias de -mute.",
+                params: "@membre ou ID obligatoire",
+                perms: "Staff",
+                examples: ["-tempmute @Denz"]
+            },
+            "unmute": {
+                syntax: "-unmute @membre|ID",
+                description: "Retire le mute d'un membre.",
+                params: "@membre ou ID obligatoire",
+                perms: "Staff",
+                examples: ["-unmute @Denz"]
+            },
             "blr": {
                 syntax: "-blr @membre",
                 description: "Blacklist des rôles : le membre ne pourra plus jamais les obtenir.",
-                params: "@membre obligatoire · sélection des rôles dans l'embed",
+                params: "@membre obligatoire",
                 perms: "Staff (niveau > cible)",
                 examples: ["-blr @Denz"]
             },
@@ -62,50 +83,97 @@ const CATALOG = {
             "ban": {
                 syntax: "-ban @membre [raison]",
                 description: "Bannit un membre (soumis à la whitelist sanctions).",
-                params: "@membre obligatoire · raison facultative",
+                params: "@membre · raison facultative",
                 perms: "Staff (niveau > cible)",
                 examples: ["-ban @Denz raid"]
             },
             "kick": {
                 syntax: "-kick @membre [raison]",
                 description: "Expulse un membre.",
-                params: "@membre obligatoire · raison facultative",
+                params: "@membre · raison facultative",
                 perms: "Staff (niveau > cible)",
                 examples: ["-kick @Denz"]
-            },
-            "mute / tempmute": {
-                syntax: "-mute @membre [durée] | -tempmute @membre <durée>",
-                description: "Rend muet un membre (timeout Discord).",
-                params: "@membre obligatoire · durée facultative",
-                perms: "Staff",
-                examples: ["-tempmute @Denz 10m"]
-            },
-            "clear": {
-                syntax: "-clear <nombre>",
-                description: "Supprime un nombre de messages dans le salon.",
-                params: "nombre entre 1 et 100",
-                perms: "Staff",
-                examples: ["-clear 50"]
-            },
-            "lock / unlock": {
-                syntax: "-lock [#salon] | -unlock [#salon]",
-                description: "Verrouille ou déverrouille un salon pour @everyone.",
-                params: "#salon facultatif",
-                perms: "Staff",
-                examples: ["-lock #général"]
             }
         }
     },
-    "Vocal & Whitelist": {
+    "Vocal & PV": {
         emoji: "🔊",
         commands: {
             "pv": {
                 syntax: "-pv",
-                description: "Active le mode privé sur le vocal où tu te trouves. Seuls les whitelistés vocal rejoignent librement ; les autres restent en attente et une demande est envoyée à l'owner (boutons Accepter/Refuser).",
-                params: "aucun (tu dois être dans un vocal)",
+                description: "Active le mode privé sur le vocal où tu te trouves. Seuls les whitelistés vocal rejoignent librement ; les autres restent en attente avec une demande envoyée à l'owner (boutons Accepter/Refuser).",
+                params: "aucun",
                 perms: "Tout le monde (owner du vocal)",
                 examples: ["-pv"]
             },
+            "move": {
+                syntax: "-move @membre",
+                description: "Déplace un membre dans ton salon vocal.",
+                params: "@membre obligatoire",
+                perms: "Staff",
+                examples: ["-move @Denz"]
+            },
+            "vclock": {
+                syntax: "-vclock",
+                description: "Verrouille ton salon vocal pour @everyone.",
+                params: "aucun",
+                perms: "Owner du vocal / Staff",
+                examples: ["-vclock"]
+            },
+            "vcunlock": {
+                syntax: "-vcunlock",
+                description: "Déverrouille ton salon vocal.",
+                params: "aucun",
+                perms: "Owner du vocal / Staff",
+                examples: ["-vcunlock"]
+            },
+            "vckick": {
+                syntax: "-vckick @membre",
+                description: "Déconnecte un membre du vocal.",
+                params: "@membre obligatoire",
+                perms: "Staff",
+                examples: ["-vckick @Denz"]
+            },
+            "vcmute": {
+                syntax: "-vcmute @membre",
+                description: "Mute un membre en vocal.",
+                params: "@membre obligatoire",
+                perms: "Staff",
+                examples: ["-vcmute @Denz"]
+            },
+            "vcunmute": {
+                syntax: "-vcunmute @membre",
+                description: "Unmute un membre en vocal.",
+                params: "@membre obligatoire",
+                perms: "Staff",
+                examples: ["-vcunmute @Denz"]
+            },
+            "vcdeafen": {
+                syntax: "-vcdeafen @membre",
+                description: "Deafen un membre en vocal.",
+                params: "@membre obligatoire",
+                perms: "Staff",
+                examples: ["-vcdeafen @Denz"]
+            },
+            "vcundeafen": {
+                syntax: "-vcundeafen @membre",
+                description: "Undeafen un membre en vocal.",
+                params: "@membre obligatoire",
+                perms: "Staff",
+                examples: ["-vcundeafen @Denz"]
+            },
+            "vcinfo": {
+                syntax: "-vcinfo",
+                description: "Liste tous les membres en vocal et leur salon.",
+                params: "aucun",
+                perms: "Staff",
+                examples: ["-vcinfo"]
+            }
+        }
+    },
+    "Whitelists": {
+        emoji: "📋",
+        commands: {
             "wlvocal": {
                 syntax: "-wlvocal",
                 description: "Ouvre l'embed de whitelist vocal avec menus de sélection de rôles/membres.",
@@ -119,6 +187,27 @@ const CATALOG = {
                 params: "menus dans l'embed",
                 perms: "Owner",
                 examples: ["-wlsanction"]
+            },
+            "WL Ban (clic droit)": {
+                syntax: "Clic droit sur membre/rôle → WL Ban",
+                description: "Ajoute un membre ou un rôle à la whitelist ban (ne peut plus être banni).",
+                params: "clic droit",
+                perms: "Owner",
+                examples: ["Clic droit → WL Ban"]
+            },
+            "WL Staff Role (clic droit)": {
+                syntax: "Clic droit sur rôle → WL Staff Role",
+                description: "Ajoute un rôle à la whitelist staff.",
+                params: "clic droit",
+                perms: "Owner",
+                examples: ["Clic droit → WL Staff Role"]
+            },
+            "WL Vocal (clic droit)": {
+                syntax: "Clic droit sur membre/rôle → WL Vocal",
+                description: "Ajoute un membre ou un rôle à la whitelist vocal.",
+                params: "clic droit",
+                perms: "Owner",
+                examples: ["Clic droit → WL Vocal"]
             }
         }
     },
@@ -128,7 +217,7 @@ const CATALOG = {
             "addrole": {
                 syntax: "-addrole @membre",
                 description: "Ouvre un embed avec les rôles à cocher pour les ajouter au membre.",
-                params: "@membre obligatoire · sélection multi dans le menu",
+                params: "@membre obligatoire",
                 perms: "Staff (rôle < au sien)",
                 examples: ["-addrole @Denz"]
             },
@@ -149,14 +238,14 @@ const CATALOG = {
             "stafflevel": {
                 syntax: "-stafflevel",
                 description: "Configure les niveaux hiérarchiques des rôles staff (modal).",
-                params: "sélection du rôle + niveau dans le modal",
+                params: "rôle + niveau",
                 perms: "Owner",
                 examples: ["-stafflevel"]
             },
             "autorole": {
                 syntax: "-autorole",
                 description: "Ouvre l'embed pour définir les rôles automatiques des membres et des bots.",
-                params: "boutons dans l'embed",
+                params: "boutons",
                 perms: "Owner",
                 examples: ["-autorole"]
             },
@@ -166,6 +255,13 @@ const CATALOG = {
                 params: "aucun",
                 perms: "Tout le monde",
                 examples: ["-rankup"]
+            },
+            "massroleadd": {
+                syntax: "-massroleadd @role [bots]",
+                description: "Ajoute un rôle en masse aux humains ou bots.",
+                params: "@role · `bots` facultatif",
+                perms: "Owner",
+                examples: ["-massroleadd @Membre"]
             }
         }
     },
@@ -174,7 +270,7 @@ const CATALOG = {
         commands: {
             "logs": {
                 syntax: "-logs",
-                description: "Ouvre l'embed de configuration des salons de logs.",
+                description: "Ouvre l'embed de configuration des salons de logs (messages, vocal, modération, rôles, salons, permissions, invitations, tickets, membres, whitelist, audit, réaction).",
                 params: "menus dans l'embed",
                 perms: "Owner",
                 examples: ["-logs"]
@@ -198,12 +294,80 @@ const CATALOG = {
                 perms: "Owner",
                 examples: ["-compteur"]
             },
-            "stats / vc": {
+            "stats": {
                 syntax: "-stats | -vc",
-                description: "Affiche les statistiques du serveur (membres, en ligne, en vocal, boosts).",
+                description: "Affiche les statistiques du serveur (membres, en ligne, vocal, boosts).",
                 params: "aucun",
                 perms: "Tout le monde",
                 examples: ["-stats", "-vc"]
+            }
+        }
+    },
+    "Salons & Permissions": {
+        emoji: "📁",
+        commands: {
+            "renew": {
+                syntax: "-renew",
+                description: "Recrée le salon actuel à l'identique.",
+                params: "aucun",
+                perms: "Staff",
+                examples: ["-renew"]
+            },
+            "clear": {
+                syntax: "-clear <nombre> [@membre]",
+                description: "Supprime des messages dans le salon (optionnellement d'un membre précis).",
+                params: "nombre + @membre facultatif",
+                perms: "Staff",
+                examples: ["-clear 50", "-clear 20 @Denz"]
+            },
+            "hide": {
+                syntax: "-hide [#salon]",
+                description: "Masque un salon pour @everyone.",
+                params: "#salon facultatif",
+                perms: "Staff",
+                examples: ["-hide", "-hide #général"]
+            },
+            "unhide": {
+                syntax: "-unhide [#salon]",
+                description: "Rend un salon visible pour @everyone.",
+                params: "#salon facultatif",
+                perms: "Staff",
+                examples: ["-unhide"]
+            },
+            "lock": {
+                syntax: "-lock [#salon]",
+                description: "Verrouille un salon pour @everyone.",
+                params: "#salon facultatif",
+                perms: "Staff",
+                examples: ["-lock"]
+            },
+            "unlock": {
+                syntax: "-unlock [#salon]",
+                description: "Déverrouille un salon pour @everyone.",
+                params: "#salon facultatif",
+                perms: "Staff",
+                examples: ["-unlock"]
+            },
+            "slowmode": {
+                syntax: "-slowmode <secondes>",
+                description: "Règle le mode lent du salon.",
+                params: "secondes (0-21600)",
+                perms: "Staff",
+                examples: ["-slowmode 10"]
+            },
+            "perms": {
+                syntax: "-perms [#salon]",
+                description: "Ouvre le panneau de configuration des permissions d'un salon par rôle (Autoriser / Refuser / Reset).",
+                params: "#salon facultatif",
+                perms: "Staff",
+                examples: ["-perms", "-perms #général"]
+            },
+            "helpall": {
+                syntax: "-helpall",
+                description: "Liste brute de toutes les commandes chargées.",
+                params: "aucun",
+                perms: "Staff",
+                examples: ["-helpall"]
             }
         }
     },
@@ -213,9 +377,9 @@ const CATALOG = {
             "todo": {
                 syntax: "-todo add <texte> | list | clear",
                 description: "Gère la todo list du serveur.",
-                params: "sous-commande obligatoire",
+                params: "sous-commande",
                 perms: "Owner",
-                examples: ["-todo add Vérifier les tickets", "-todo list"]
+                examples: ["-todo add Vérifier", "-todo list"]
             },
             "tos": {
                 syntax: "-tos",
@@ -234,7 +398,7 @@ const CATALOG = {
             "audit": {
                 syntax: "-audit auditinvites",
                 description: "Audit des invitations actives.",
-                params: "type d'audit",
+                params: "type",
                 perms: "Owner",
                 examples: ["-audit auditinvites"]
             }
@@ -245,14 +409,14 @@ const CATALOG = {
         commands: {
             "reglement": {
                 syntax: "-reglement | -reglement staff",
-                description: "Envoie le règlement serveur ou le règlement staff en embed.",
+                description: "Envoie le règlement serveur ou staff en embed.",
                 params: "`staff` facultatif",
                 perms: "Owner / Gestion",
                 examples: ["-reglement", "-reglement staff"]
             }
         }
     },
-    "Giveaway & Chat": {
+    "Giveaway": {
         emoji: "🎉",
         commands: {
             "giveaway": {
@@ -261,6 +425,102 @@ const CATALOG = {
                 params: "prix obligatoire",
                 perms: "Staff",
                 examples: ["-giveaway Nitro"]
+            }
+        }
+    },
+    "Utilitaires": {
+        emoji: "🔧",
+        commands: {
+            "ping": {
+                syntax: "-ping",
+                description: "Affiche la latence du bot et de l'API Discord.",
+                params: "aucun",
+                perms: "Tout le monde",
+                examples: ["-ping"]
+            },
+            "serverinfo": {
+                syntax: "-serverinfo",
+                description: "Affiche les informations du serveur.",
+                params: "aucun",
+                perms: "Tout le monde",
+                examples: ["-serverinfo"]
+            },
+            "userinfo": {
+                syntax: "-userinfo [@membre]",
+                description: "Affiche le profil d'un membre.",
+                params: "@membre facultatif",
+                perms: "Tout le monde",
+                examples: ["-userinfo @Denz"]
+            },
+            "avatar": {
+                syntax: "-avatar [@membre]",
+                description: "Affiche l'avatar d'un membre.",
+                params: "@membre facultatif",
+                perms: "Tout le monde",
+                examples: ["-avatar @Denz"]
+            },
+            "banner": {
+                syntax: "-banner [@membre]",
+                description: "Affiche la bannière d'un membre.",
+                params: "@membre facultatif",
+                perms: "Tout le monde",
+                examples: ["-banner @Denz"]
+            },
+            "snipe": {
+                syntax: "-snipe",
+                description: "Affiche le dernier message supprimé dans le salon.",
+                params: "aucun",
+                perms: "Staff",
+                examples: ["-snipe"]
+            },
+            "remind": {
+                syntax: "-remind <durée> <texte>",
+                description: "Programme un rappel.",
+                params: "durée (10m, 1h, 2d) + texte",
+                perms: "Tout le monde",
+                examples: ["-remind 10m Pause"]
+            },
+            "poll": {
+                syntax: "-poll <question>",
+                description: "Crée un sondage Oui/Non.",
+                params: "question obligatoire",
+                perms: "Tout le monde",
+                examples: ["-poll Nouveau logo ?"]
+            },
+            "roleinfo": {
+                syntax: "-roleinfo @role",
+                description: "Affiche les informations d'un rôle.",
+                params: "@role ou ID",
+                perms: "Tout le monde",
+                examples: ["-roleinfo @Membre"]
+            },
+            "channelinfo": {
+                syntax: "-channelinfo [#salon]",
+                description: "Affiche les informations d'un salon.",
+                params: "#salon facultatif",
+                perms: "Tout le monde",
+                examples: ["-channelinfo #général"]
+            },
+            "nick": {
+                syntax: "-nick [@membre] <pseudo>",
+                description: "Change le pseudo d'un membre.",
+                params: "@membre facultatif + pseudo",
+                perms: "Staff",
+                examples: ["-nick @Denz Nouveau"]
+            },
+            "dm": {
+                syntax: "-dm @membre <message>",
+                description: "Envoie un MP à un membre.",
+                params: "@membre + message",
+                perms: "Staff",
+                examples: ["-dm @Denz Bonjour"]
+            },
+            "uptime": {
+                syntax: "-uptime",
+                description: "Affiche le temps de fonctionnement du bot.",
+                params: "aucun",
+                perms: "Tout le monde",
+                examples: ["-uptime"]
             }
         }
     }
@@ -285,11 +545,17 @@ module.exports = {
                 emoji: data.emoji
             })));
 
-        const msg = await message.reply({ embeds: [mainEmbed], components: [new ActionRowBuilder().addComponents(catSelect)] });
+        const msg = await message.reply({
+            embeds: [mainEmbed],
+            components: [new ActionRowBuilder().addComponents(catSelect)]
+        });
+
         const collector = msg.createMessageComponentCollector({ time: 300000 });
 
         collector.on('collect', async (i) => {
-            if (i.user.id !== message.author.id) return i.reply({ content: 'Ce menu n\'est pas pour toi.', ephemeral: true });
+            if (i.user.id !== message.author.id) {
+                return i.reply({ content: 'Ce menu n\'est pas pour toi.', ephemeral: true });
+            }
 
             if (i.isStringSelectMenu() && i.customId === 'help_category') {
                 const catName = i.values[0];
@@ -307,9 +573,18 @@ module.exports = {
                     .setPlaceholder('Choisir une commande...')
                     .addOptions(Object.keys(cat.commands).map(cmd => ({ label: cmd, value: cmd })));
 
-                const back = new ButtonBuilder().setCustomId('help_back').setLabel('⬅️ Catégories').setStyle(ButtonStyle.Secondary);
+                const back = new ButtonBuilder()
+                    .setCustomId('help_back')
+                    .setLabel('⬅️ Catégories')
+                    .setStyle(ButtonStyle.Secondary);
 
-                await i.update({ embeds: [catEmbed], components: [new ActionRowBuilder().addComponents(cmdSelect), new ActionRowBuilder().addComponents(back)] });
+                await i.update({
+                    embeds: [catEmbed],
+                    components: [
+                        new ActionRowBuilder().addComponents(cmdSelect),
+                        new ActionRowBuilder().addComponents(back)
+                    ]
+                });
             }
 
             if (i.isStringSelectMenu() && i.customId.startsWith('help_command_')) {
@@ -326,28 +601,51 @@ module.exports = {
                     `**Exemples :**\n${cmd.examples.map(e => `\`${e}\``).join('\n')}`
                 );
 
-                const back = new ButtonBuilder().setCustomId(`help_backcat_${catName}`).setLabel('⬅️ Retour catégorie').setStyle(ButtonStyle.Secondary);
-                await i.update({ embeds: [cmdEmbed], components: [new ActionRowBuilder().addComponents(back)] });
+                const back = new ButtonBuilder()
+                    .setCustomId(`help_backcat_${catName}`)
+                    .setLabel('⬅️ Retour catégorie')
+                    .setStyle(ButtonStyle.Secondary);
+
+                await i.update({
+                    embeds: [cmdEmbed],
+                    components: [new ActionRowBuilder().addComponents(back)]
+                });
             }
 
             if (i.isButton() && i.customId === 'help_back') {
-                await i.update({ embeds: [mainEmbed], components: [new ActionRowBuilder().addComponents(catSelect)] });
+                await i.update({
+                    embeds: [mainEmbed],
+                    components: [new ActionRowBuilder().addComponents(catSelect)]
+                });
             }
 
             if (i.isButton() && i.customId.startsWith('help_backcat_')) {
                 const catName = i.customId.replace('help_backcat_', '');
                 const cat = CATALOG[catName];
+
                 const catEmbed = createEmbed(
                     `${cat.emoji} ${catName}`,
                     `**${Object.keys(cat.commands).length} commandes.**\n\n` +
                     Object.keys(cat.commands).map(c => `• \`${c}\``).join('\n')
                 );
+
                 const cmdSelect = new StringSelectMenuBuilder()
                     .setCustomId(`help_command_${catName}`)
                     .setPlaceholder('Choisir une commande...')
                     .addOptions(Object.keys(cat.commands).map(cmd => ({ label: cmd, value: cmd })));
-                const back = new ButtonBuilder().setCustomId('help_back').setLabel('⬅️ Catégories').setStyle(ButtonStyle.Secondary);
-                await i.update({ embeds: [catEmbed], components: [new ActionRowBuilder().addComponents(cmdSelect), new ActionRowBuilder().addComponents(back)] });
+
+                const back = new ButtonBuilder()
+                    .setCustomId('help_back')
+                    .setLabel('⬅️ Catégories')
+                    .setStyle(ButtonStyle.Secondary);
+
+                await i.update({
+                    embeds: [catEmbed],
+                    components: [
+                        new ActionRowBuilder().addComponents(cmdSelect),
+                        new ActionRowBuilder().addComponents(back)
+                    ]
+                });
             }
         });
     }
