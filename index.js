@@ -5,12 +5,11 @@ const { Client, GatewayIntentBits, Collection } = require('discord.js');
 const fs = require('fs');
 const { initDB } = require('./utils/database');
 const { createEmbed } = require('./utils/embed');
-const config = require('./config.json');
 const sanctionWhitelist = require('./utils/sanctionWhitelist');
 const quota = require('./utils/quota');
 const hierarchy = require('./utils/hierarchy');
-const warnings = require('./utils/warnings');
 const { logEvent } = require('./utils/logger');
+const { isOwner } = require('./utils/ownerCheck');
 
 const client = new Client({
     intents: [
@@ -36,7 +35,9 @@ for (const file of fs.readdirSync('./commands')) {
     if (cmd.aliases) cmd.aliases.forEach(a => client.commands.set(a, cmd));
 }
 
-client.once('ready', async () => {
+const OWNER_COMMANDS = ['owner', 'stafflevel', 'autorole', 'wlsanction', 'wlvocal', 'massroleadd', 'reglement'];
+
+client.once('clientReady', async () => {
     await initDB();
     console.log('✅ DB MongoDB connectée');
     console.log(`✅ ${client.user.tag} en ligne`);
@@ -66,9 +67,10 @@ client.on('messageCreate', async (message) => {
     if (message.author.bot || !message.guild) return;
 
     try {
-        const row = await require('./utils/database').Stats.findOne({ userId: message.author.id });
-        if (!row) await require('./utils/database').Stats.create({ userId: message.author.id, messages: 1 });
-        else await require('./utils/database').Stats.updateOne({ userId: message.author.id }, { $inc: { messages: 1 } });
+        const { Stats } = require('./utils/database');
+        const row = await Stats.findOne({ userId: message.author.id });
+        if (!row) await Stats.create({ userId: message.author.id, messages: 1 });
+        else await Stats.updateOne({ userId: message.author.id }, { $inc: { messages: 1 } });
     } catch (e) { console.error(e); }
 
     if (!message.content.startsWith(client.prefix)) return;
@@ -77,6 +79,11 @@ client.on('messageCreate', async (message) => {
     const name = args.shift().toLowerCase();
     const cmd = client.commands.get(name);
     if (!cmd) return;
+
+    // Vérification owner pour les commandes sensibles
+    if (OWNER_COMMANDS.includes(name) && !isOwner(message.member)) {
+        return message.reply({ embeds: [createEmbed('❌ Accès refusé', 'Commande réservée aux owners du bot.')] });
+    }
 
     try {
         await cmd.execute(message, args, client);
