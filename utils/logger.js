@@ -1,13 +1,29 @@
 const { UniversalLog, LogsConfig } = require('./database');
 const { createEmbed } = require('./embed');
 
+function formatTarget(guild, targetId, targetName, type) {
+    if (type === 'vocal' || type === 'channels') {
+        const ch = guild.channels.cache.get(targetId);
+        return ch ? `<#${ch.id}>` : (targetName ? `#${targetName}` : 'N/A');
+    }
+    if (type === 'messages') {
+        const ch = guild.channels.cache.get(targetId);
+        return ch ? `<#${ch.id}>` : 'N/A';
+    }
+    if (type === 'roles') {
+        const role = guild.roles.cache.get(targetId);
+        return role ? `<@&${role.id}>` : (targetName || 'N/A');
+    }
+    const member = guild.members.cache.get(targetId);
+    return member ? `<@${member.id}>` : (targetName || 'N/A');
+}
+
 async function logEvent(guild, { type, action, actorId, targetId, targetName, content }) {
     const timestamp = Date.now();
 
     await UniversalLog.create({
         guildId: guild.id,
-        type,
-        action,
+        type, action,
         actorId: actorId || null,
         targetId: targetId || null,
         targetName: targetName || null,
@@ -21,10 +37,13 @@ async function logEvent(guild, { type, action, actorId, targetId, targetName, co
     const channel = guild.channels.cache.get(row.channelId);
     if (!channel) return;
 
+    const actor = actorId ? `<@${actorId}>` : 'Système';
+    const target = targetId ? formatTarget(guild, targetId, targetName, type) : 'N/A';
+
     channel.send({
         embeds: [createEmbed(`📋 ${action.toUpperCase()} — ${type}`, content || 'Aucun détail', [
-            { name: 'Acteur', value: actorId ? `<@${actorId}>` : 'Système', inline: true },
-            { name: 'Cible', value: targetId ? `<@${targetId}>` : (targetName || 'N/A'), inline: true }
+            { name: 'Acteur', value: actor, inline: true },
+            { name: 'Cible', value: target, inline: true }
         ])]
     }).catch(() => {});
 }
