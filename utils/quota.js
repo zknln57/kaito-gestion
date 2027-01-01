@@ -12,16 +12,11 @@ const quota = {
         await SanctionQuota.updateOne({ userId }, { userId, used: next }, { upsert: true });
         return next;
     },
-    async resetUsage(userId) {
-        await SanctionQuota.deleteOne({ userId });
-    },
+    async resetUsage(userId) { await SanctionQuota.deleteOne({ userId }); },
     async checkAndWarn(userId) {
         const used = await quota.addUsage(userId);
         const max = config.sanctions.quota;
-        if (used >= max) {
-            await quota.resetUsage(userId);
-            return { derank: true, used, max };
-        }
+        if (used >= max) { await quota.resetUsage(userId); return { derank: true, used, max }; }
         return { derank: false, used, max };
     }
 };
