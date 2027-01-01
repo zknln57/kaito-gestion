@@ -15,13 +15,33 @@ module.exports = {
         const isSlash = !!interaction;
         const target = isSlash ? interaction.options.getUser('membre') : (message.mentions.users.first() || message.author);
         const authorId = isSlash ? interaction.user.id : message.author.id;
+        const guild = isSlash ? interaction.guild : message.guild;
         state.set(authorId, { type: null, page: 1 });
 
         const build = async () => {
             const f = state.get(authorId);
             const logs = await getHistory(target.id, { ...f, limit: 10, offset: (f.page - 1) * 10 });
             const total = await countHistory(target.id, f);
-            const lines = logs.map(l => `**${l.action}** (${l.type}) · ${new Date(l.timestamp).toLocaleString('fr-FR')}`).join('\n') || 'Aucun log.';
+
+            const lines = logs.map(l => {
+                const date = new Date(l.timestamp).toLocaleString('fr-FR');
+                let detail = '';
+
+                if (l.type === 'messages') {
+                    const ch = guild.channels.cache.get(l.targetId);
+                    const chName = ch ? `<#${ch.id}>` : '`#inconnu`';
+                    const msgContent = l.content ? l.content.slice(0, 100) : '*aucun contenu*';
+                    detail = `${chName} · ${msgContent}`;
+                } else if (l.type === 'vocal') {
+                    const ch = guild.channels.cache.get(l.targetId);
+                    detail = ch ? `<#${ch.id}>` : '`vocal inconnu`';
+                } else {
+                    detail = l.content || l.targetName || '';
+                }
+
+                return `**${l.action}** (${l.type}) · ${date}\n↳ ${detail}`;
+            }).join('\n\n') || 'Aucun log.';
+
             const embed = createEmbed(
                 `🔍 Historique de ${target.username}`,
                 `<@${target.id}> · ${f.type ? f.type : 'Tous les types'}\n\n${lines}\n\n**${total} log(s) · page ${f.page} sur ${Math.ceil(total / 10) || 1}**`
@@ -29,8 +49,12 @@ module.exports = {
 
             const row1 = new ActionRowBuilder().addComponents(
                 new StringSelectMenuBuilder().setCustomId('h_type').setPlaceholder('Types de logs').addOptions([
-                    { label: 'Tous', value: 'all' }, { label: 'Messages', value: 'messages' }, { label: 'Rôles', value: 'roles' },
-                    { label: 'Vocal', value: 'vocal' }, { label: 'Modération', value: 'moderation' }, { label: 'Salons', value: 'channels' },
+                    { label: 'Tous', value: 'all' },
+                    { label: 'Messages', value: 'messages' },
+                    { label: 'Rôles', value: 'roles' },
+                    { label: 'Vocal', value: 'vocal' },
+                    { label: 'Modération', value: 'moderation' },
+                    { label: 'Salons', value: 'channels' },
                     { label: 'Réactions', value: 'reaction' }
                 ])
             );
