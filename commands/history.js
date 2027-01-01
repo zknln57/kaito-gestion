@@ -43,7 +43,17 @@ module.exports = {
         };
 
         const payload = await build();
-        const msg = isSlash ? await interaction.reply({ ...payload, fetchReply: true }) : await message.reply(payload);
+
+        let msg;
+        if (isSlash) {
+            if (!interaction.replied && !interaction.deferred) {
+                msg = await interaction.reply({ ...payload, fetchReply: true });
+            } else {
+                msg = await interaction.editReply(payload);
+            }
+        } else {
+            msg = await message.reply(payload);
+        }
 
         const collector = msg.createMessageComponentCollector({ time: 180000 });
         collector.on('collect', async (i) => {
